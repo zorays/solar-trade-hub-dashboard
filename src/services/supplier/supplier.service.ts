@@ -724,10 +724,20 @@ export const updateSupplierVerification =
     payload:
       UpdateSupplierVerificationPayload
   ) => {
+    const targetId = (supplierId || "").trim();
+
+    // Imported MongoDB records may lack a public STH-S-* ID.
+    // The backend accepts either its public ID or MongoDB ObjectId.
+    if (!/^(?:STH-S-\d{4,}|[a-f\d]{24})$/i.test(targetId)) {
+      throw new Error(
+        "This supplier has no valid public ID or MongoDB ObjectId. Refresh the list and review the import."
+      );
+    }
+
     const response =
       await api.patch<SupplierApiResponse>(
         `/suppliers/${encodeURIComponent(
-          supplierId
+          targetId
         )}/verification`,
         {
           verificationStatus:
