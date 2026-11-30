@@ -55,6 +55,11 @@ type VerificationFilter =
   | ""
   | SupplierVerificationStatus;
 
+// Imported/legacy supplier documents may not have a public STH-S-* ID.
+// Use the immutable MongoDB _id to identify rows and target updates.
+const supplierIdentity = (supplier: Supplier): string =>
+  supplier._id || supplier.id || supplier.supplierId;
+
 type SummaryState = {
   total: number | null;
   pending: number | null;
@@ -429,8 +434,8 @@ const SupplierVerification =
                   (
                     item
                   ) =>
-                    item.supplierId ===
-                    selectedSupplier.supplierId
+                    supplierIdentity(item) ===
+                    supplierIdentity(selectedSupplier)
                 );
 
               if (
@@ -581,7 +586,7 @@ const SupplierVerification =
 
           const updated =
             await updateSupplierVerification(
-              selectedSupplier.supplierId,
+              supplierIdentity(selectedSupplier),
               {
                 verificationStatus:
                   status,
@@ -599,8 +604,8 @@ const SupplierVerification =
                 (
                   item
                 ) =>
-                  item.supplierId ===
-                  updated.supplierId
+                  supplierIdentity(item) ===
+                  supplierIdentity(updated)
                     ? updated
                     : item
               )
@@ -621,7 +626,7 @@ const SupplierVerification =
             "Supplier verification updated",
             {
               description:
-                `${updated.supplierId} — ${formatSupplierVerificationStatus(
+                `${updated.supplierId || updated._id} — ${formatSupplierVerificationStatus(
                   updated.verificationStatus
                 )}`,
             }
@@ -1082,7 +1087,7 @@ const SupplierVerification =
                       ) => (
                         <tr
                           key={
-                            supplier.supplierId
+                            supplierIdentity(supplier)
                           }
                           className="transition hover:bg-gray-50/70 dark:hover:bg-white/[0.02]"
                         >
@@ -1114,7 +1119,7 @@ const SupplierVerification =
 
                                   <p className="mt-0.5 font-mono text-[11px] font-semibold text-purple-500">
                                     {
-                                      supplier.supplierId
+                                      supplier.supplierId || "Public ID pending"
                                     }
                                   </p>
 
@@ -1373,7 +1378,7 @@ const SupplierVerification =
 
                     <p className="mt-1 font-mono text-[11px] font-semibold text-purple-500">
                       {
-                        selectedSupplier.supplierId
+                        selectedSupplier.supplierId || selectedSupplier._id
                       }
                     </p>
                   </div>
