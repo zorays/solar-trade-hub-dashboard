@@ -80,10 +80,18 @@ export default function SupplierClaimRequests() {
             {claims.map((claim) => (
               <tr className="border-t" key={claim._id}>
                 <td className="p-3">
-                  <Link className="font-semibold text-violet-700 underline"
-                    to={`/suppliers/${encodeURIComponent(claim.supplier?.supplierId || claim.supplier?._id || "")}`}>
-                    {claim.supplier?.companyName || "Unknown listing"}
-                  </Link>
+                  {String(claim.supplier?.supplierId || "").startsWith("dir-") ? (
+                    <a className="font-semibold text-violet-700 underline"
+                      href={`https://solartradehub.co/suppliers/${encodeURIComponent(claim.supplier?.supplierId || "")}`}
+                      target="_blank" rel="noopener noreferrer">
+                      {claim.supplier?.companyName || "Directory candidate"}
+                    </a>
+                  ) : (
+                    <Link className="font-semibold text-violet-700 underline"
+                      to={`/suppliers/${encodeURIComponent(claim.supplier?.supplierId || claim.supplier?._id || "")}`}>
+                      {claim.supplier?.companyName || "Unknown listing"}
+                    </Link>
+                  )}
                 </td>
                 <td className="p-3">
                   <p>{claim.claimant?.name || "Account holder"}</p>
