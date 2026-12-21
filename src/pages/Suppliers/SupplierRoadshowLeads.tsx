@@ -38,6 +38,7 @@ export default function SupplierRoadshowLeads() {
   const [total, setTotal] = useState(0);
   const [status, setStatus] = useState("all");
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -61,6 +62,53 @@ export default function SupplierRoadshowLeads() {
   }, [page, status]);
 
   useEffect(() => { void load(); }, [load]);
+
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      let all: Lead[] = [];
+      let currentPage = 1;
+      let expected = 1;
+      do {
+        const response = await api.get<LeadResponse>("/supplier-invitations/roadshow-leads", {
+          params: { page: currentPage, limit: 100, status },
+        });
+        all = all.concat(response.data.data || []);
+        expected = response.data.pagination.total || 0;
+        currentPage += 1;
+      } while (all.length < expected && currentPage <= 100);
+
+      // Neutralize spreadsheet formula injection and preserve leading-zero phones.
+      const cell = (value: unknown): string => {
+        let text = String(value ?? "");
+        if (/^[=+@-]/.test(text.trimStart()) || /^0[0-9]{10}$/.test(text)) {
+          text = "'" + text;
+        }
+        return '"' + text.replace(/"/g, '""') + '"';
+      };
+      const columns = ["Sheet", "Row", "Company", "Contact Person",
+        "Phone", "Email", "Transcription", "Photo Source"];
+      const csv = [
+        columns.map(cell).join(","),
+        ...all.map((row) => [
+          row.sourceSheet, row.sourceRow, row.companyName, row.contactPerson,
+          row.phone, row.email, row.reviewStatus, row.photoName,
+        ].map(cell).join(",")),
+      ].join("\r\n");
+      const url = URL.createObjectURL(new Blob(["\uFEFF", csv], {
+        type: "text/csv;charset=utf-8;",
+      }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `solis-roadshow-contacts-${status}.csv`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch {
+      setError("Unable to export contacts. Ensure your administrator session is active.");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <main className="space-y-5 p-6">
@@ -106,6 +154,11 @@ export default function SupplierRoadshowLeads() {
         <button type="button" onClick={() => void load()}
           className="rounded-lg bg-violet-700 px-4 py-2 text-sm font-semibold text-white">
           Refresh
+        </button>
+        <button type="button" disabled={exporting}
+          onClick={() => void exportCsv()}
+          className="rounded-lg border border-violet-300 px-4 py-2 text-sm font-semibold text-violet-700 disabled:opacity-40">
+          {exporting ? "Preparing export…" : "Export contacts CSV"}
         </button>
         <span className="text-sm text-gray-500">{total} matching entries</span>
       </div>
