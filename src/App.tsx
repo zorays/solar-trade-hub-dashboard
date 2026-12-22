@@ -77,6 +77,7 @@ const SupplierApplications = lazy(() => import("./pages/Suppliers/SupplierApplic
 const SupplierVerification = lazy(() => import("./pages/Suppliers/SupplierVerification"));
 const SupplierInvitations = lazy(() => import("./pages/Suppliers/SupplierInvitations"));
 const SupplierClaimRequests = lazy(() => import("./pages/Suppliers/SupplierClaimRequests"));
+const DirectLeads = lazy(() => import("./pages/Suppliers/DirectLeads"));
 const SupplierRoadshowLeads = lazy(() => import("./pages/Suppliers/SupplierRoadshowLeads"));
 
 /* =========================================================
@@ -370,6 +371,7 @@ export default function App() {
                 <PermissionRoute adminOnly />
               }
             >
+              <Route path="/suppliers/direct-leads" element={<DirectLeads />} />
               <Route
                 path="/customers"
                 element={<CustomersList />}
