@@ -427,11 +427,6 @@ const sections: MenuSection[] = [
             access: supplierManage,
           },
           {
-            name: "Roadshow Leads",
-            path: "/suppliers/roadshow-leads",
-            access: supplierManage,
-          },
-          {
             name: "Supplier Stock",
             path: "/suppliers/stock",
             access: viewOrManage("products"),
