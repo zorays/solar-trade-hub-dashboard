@@ -6,7 +6,7 @@ type Choice = { key: string; label: string; category: string; brand: string };
 type Overview = {
   canManageGrants?: boolean;
   review?: { _id: string; sourceRow: number; reviewReason: string; sourcePhone?: string; productSnapshot: { name: string } }[];
-  rows: { id: string; name: string; remaining: number; claims: number; source: string }[];
+  rows: { id: string; name: string; remaining: number; nameHint?: string; source: string }[];
   grants: { _id: string; label: string; supplier?: { companyName: string; supplierId: string } }[];
 };
 const field = "block w-full rounded-lg border border-gray-300 bg-transparent p-3 mt-1";
@@ -86,7 +86,7 @@ export default function DirectLeads() {
         <div className="grid gap-4 sm:grid-cols-2">
           <label>Source<select name="source" className={field}>{sources.map(s => <option key={s}>{s}</option>)}</select></label>
           <label>Quantity<input name="quantity" className={field} type="number" required min={1} max={100000} defaultValue={1} /></label>
-          <label>Client name (optional)<input name="name" className={field} maxLength={120} placeholder="Only a short preview is public" /></label>
+          <label>Buyer name (optional)<input name="name" className={field} maxLength={120} placeholder="Only a short preview is public" /></label>
           <label>Client phone<input name="phone" className={field} type="tel" required placeholder="03XX XXXXXXX" /></label>
           <label>Address (optional)<input name="address" className={field} maxLength={400} /></label>
         </div>
@@ -129,7 +129,8 @@ export default function DirectLeads() {
       </div>)}
     </section> : <section><h2 className="font-semibold">Open requests ({overview.rows.length})</h2>
       {overview.rows.map(row => <div key={row.id} className="flex flex-wrap justify-between gap-2 border-b py-3">
-        <span>{row.name} · {row.source}</span><span>{row.remaining} remaining · {row.claims} claims</span>
+        <span>{row.name} · {row.source} · {row.nameHint ? row.nameHint + "••••" : "Name not provided"}</span>
+        <span>Quantity up for grabs: {row.remaining}</span>
       </div>)}
     </section>}
   </main>;
