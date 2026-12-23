@@ -28,6 +28,7 @@ export default function SupplierClaimRequests() {
   const [evidenceConfirmed, setEvidenceConfirmed] = useState(false);
   const [approving, setApproving] = useState(false);
   const [approvalError, setApprovalError] = useState("");
+  const [approvalSuccess, setApprovalSuccess] = useState("");
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [status, setStatus] = useState<Claim["status"]>("pending");
@@ -56,13 +57,14 @@ export default function SupplierClaimRequests() {
         !selected.supplier?._id ||
         selected.supplier?.supplierId?.startsWith("dir-") ||
         selected.status !== "pending" ||
-        companyName.trim() !== selected.supplier.companyName?.trim() ||
+        companyName.trim() !== (selected.supplier?.companyName || "").trim() ||
         reviewNote.trim().length < 20 || reviewNote.trim().length > 1500 ||
         !evidenceConfirmed) return;
 
     try {
       setApproving(true);
       setApprovalError("");
+      setApprovalSuccess("");
       await api.post(
         `/supplier-invitations/claim-requests/${encodeURIComponent(selected._id)}/approve`,
         {
@@ -75,13 +77,14 @@ export default function SupplierClaimRequests() {
       setCompanyName("");
       setReviewNote("");
       setEvidenceConfirmed(false);
+      setApprovalSuccess("Claim approved and supplier account linked. Check the Approved filter and the supplier's owner details.");
       await load();
     } catch (error) {
       const response = (error as {
         response?: { data?: { code?: string; message?: string } }
       }).response;
       setApprovalError(
-        "The account was NOT linked. " +
+        "Approval outcome could not be confirmed. Refresh the claim queue before retrying. " +
         (response?.data?.message ||
           response?.data?.code ||
           "Review the claim and verify that the customer and supplier are still eligible.")
@@ -115,6 +118,7 @@ export default function SupplierClaimRequests() {
         <span className="text-sm text-gray-500">{total} matching claims</span>
       </div>
       {error && <p role="alert" className="rounded border border-red-200 p-3 text-red-700">{error}</p>}
+      {approvalSuccess && <p role="status" className="rounded border border-green-200 p-3 text-green-800">{approvalSuccess}</p>}
       <div className="overflow-x-auto rounded-xl border bg-white dark:bg-gray-900">
         <table className="w-full text-left text-sm">
           <thead className="bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-100">
@@ -164,6 +168,7 @@ export default function SupplierClaimRequests() {
                           setReviewNote("");
                           setEvidenceConfirmed(false);
                           setApprovalError("");
+                          setApprovalSuccess("");
                         }}>
                         Review ownership
                       </button>
