@@ -862,7 +862,7 @@ export default function SuppliersList() {
                     ) => (
                       <tr
                         key={
-                          (supplier.supplierId || supplier._id) ||
+                          supplier.supplierId ||
                           supplier._id
                         }
                         className="border-b border-gray-100 transition last:border-0 hover:bg-gray-50/70 dark:border-gray-800 dark:hover:bg-white/[0.02]"
