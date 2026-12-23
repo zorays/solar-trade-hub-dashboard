@@ -432,11 +432,6 @@ const sections: MenuSection[] = [
             access: { adminOnly: true },
           },
           {
-            name: "Roadshow Leads",
-            path: "/suppliers/roadshow-leads",
-            access: supplierManage,
-          },
-          {
             name: "Supplier Stock",
             path: "/suppliers/stock",
             access: viewOrManage("products"),

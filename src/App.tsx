@@ -78,7 +78,6 @@ const SupplierVerification = lazy(() => import("./pages/Suppliers/SupplierVerifi
 const SupplierInvitations = lazy(() => import("./pages/Suppliers/SupplierInvitations"));
 const SupplierClaimRequests = lazy(() => import("./pages/Suppliers/SupplierClaimRequests"));
 const DirectLeads = lazy(() => import("./pages/Suppliers/DirectLeads"));
-const SupplierRoadshowLeads = lazy(() => import("./pages/Suppliers/SupplierRoadshowLeads"));
 
 /* =========================================================
    MARKETPLACE
@@ -440,7 +439,6 @@ export default function App() {
               />
               <Route path="/suppliers/invitations" element={<SupplierInvitations />} />
               <Route path="/suppliers/claims" element={<SupplierClaimRequests />} />
-              <Route path="/suppliers/roadshow-leads" element={<SupplierRoadshowLeads />} />
 
               <Route
                 path="/suppliers/:id/edit"
