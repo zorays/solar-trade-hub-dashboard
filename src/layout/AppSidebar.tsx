@@ -429,7 +429,7 @@ const sections: MenuSection[] = [
           {
             name: "Direct Leads",
             path: "/suppliers/direct-leads",
-            access: { adminOnly: true },
+            access: { anyOf: ["direct_leads.manage"] },
           },
           {
             name: "Supplier Stock",
