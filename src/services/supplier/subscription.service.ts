@@ -131,6 +131,8 @@ export type SubscriptionPlan = {
 
   unlimitedProducts: boolean;
   productLimit: number;
+  /** Paid company-seat allowance; defaults to 1 on existing plans. */
+  companyLimit?: number;
 
   features:
     SubscriptionPlanFeatures;
@@ -184,6 +186,7 @@ export type CreateSubscriptionPlanPayload = {
   unlimitedProducts?: boolean;
 
   productLimit?: number;
+  companyLimit?: number;
 
   features?: {
     marketplaceListing?: {
@@ -905,6 +908,12 @@ const normalizePlan = (
       normalizeNumber(
         plan.productLimit,
         0
+      ),
+
+    companyLimit:
+      normalizeNumber(
+        plan.companyLimit,
+        1
       ),
 
     unlimitedProducts:

@@ -12,6 +12,23 @@ type Claim = {
   status: "pending" | "under_review" | "rejected" | "approved";
   createdAt: string;
 };
+type CompanyExpansionRequest = {
+  id: string;
+  ownerId: string;
+  owner: {name?: string;email?: string;isVerified?: boolean} | null;
+  companyName: string;
+  companyType: "legal_entity" | "brand_division";
+  contactPerson: string;
+  website: string;
+  brands: string[];
+  status: "upgrade_required" | "pending_review";
+  createdAt: string;
+};
+type ExpansionResponse = {
+  success: boolean;
+  data: CompanyExpansionRequest[];
+  pagination: {page:number;limit:number;total:number};
+};
 type ClaimsResponse = {
   success: boolean;
   data: Claim[];
@@ -34,6 +51,9 @@ export default function SupplierClaimRequests() {
   const [status, setStatus] = useState<Claim["status"]>("pending");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [expansions, setExpansions] = useState<CompanyExpansionRequest[]>([]);
+  const [expansionError, setExpansionError] = useState("");
+  const [expansionLoading, setExpansionLoading] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -51,6 +71,22 @@ export default function SupplierClaimRequests() {
     }
   }, [page, status]);
   useEffect(() => { void load(); }, [load]);
+  const loadExpansions = useCallback(async () => {
+    try {
+      setExpansionLoading(true);
+      const response = await api.get<ExpansionResponse>(
+        "/supplier-invitations/company-expansion-requests",
+        {params:{limit:50}}
+      );
+      setExpansions(response.data.data);
+      setExpansionError("");
+    } catch {
+      setExpansionError("Unable to load additional company requests.");
+    } finally {
+      setExpansionLoading(false);
+    }
+  }, []);
+  useEffect(() => { void loadExpansions(); }, [loadExpansions]);
 
   const approveSelected = async () => {
     if (!isSuperAdmin || !selected || approving ||
@@ -247,6 +283,65 @@ export default function SupplierClaimRequests() {
         <span>Page {page}</span>
         <button disabled={page * 25 >= total} onClick={() => setPage((p) => p + 1)}>Next</button>
       </div>
+      <section className="space-y-4 rounded-xl border border-gray-200 bg-white p-5 dark:bg-gray-900">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold">Additional company &amp; brand requests</h2>
+            <p className="text-sm text-gray-500">
+              Authenticated customers can request new company heads under one login.
+              An upgrade request is not an active supplier listing. Before creating
+              another supplier, confirm an eligible paid company slot and business authority.
+            </p>
+          </div>
+          <button type="button" onClick={()=>void loadExpansions()}
+            className="rounded bg-violet-700 px-4 py-2 text-sm text-white"
+            disabled={expansionLoading}>
+            {expansionLoading?"Refreshing…":"Refresh"}
+          </button>
+        </div>
+        {expansionError && <p role="alert" className="text-red-700">{expansionError}</p>}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead><tr className="border-b">
+              <th className="p-3">Company / brand</th>
+              <th className="p-3">Customer account</th>
+              <th className="p-3">Contact</th>
+              <th className="p-3">Stage</th>
+              <th className="p-3">Requested</th>
+            </tr></thead>
+            <tbody>
+              {expansions.map(item=>(
+                <tr key={item.id} className="border-b">
+                  <td className="p-3"><strong>{item.companyName}</strong>
+                    <p className="text-xs text-gray-500">
+                      {item.companyType==="brand_division"?"Brand division":"Separate legal entity"}
+                    </p>
+                    {item.brands.length>0 && <p className="text-xs text-gray-500">
+                      {item.brands.join(", ")}
+                    </p>}
+                  </td>
+                  <td className="p-3">{item.owner?.name || "Customer"}
+                    <p className="text-xs text-gray-500">{item.owner?.email || "—"}</p>
+                  </td>
+                  <td className="p-3">{item.contactPerson}
+                    {item.website && <p className="text-xs text-gray-500">{item.website}</p>}
+                  </td>
+                  <td className="p-3 font-semibold text-orange-700">
+                    {item.status==="upgrade_required"?"Paid company slot required":"Pending manual business review"}
+                  </td>
+                  <td className="p-3">{new Date(item.createdAt).toLocaleString()}</td>
+                </tr>
+              ))}
+              {!expansionLoading && expansions.length===0 &&
+                <tr><td colSpan={5} className="p-5 text-center text-gray-500">No additional company requests yet.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-gray-500">
+          Showing up to 50 latest requests. This queue is read-only: subscription and new company
+          activation remain separate reviewed operations.
+        </p>
+      </section>
     </main>
   );
 }
