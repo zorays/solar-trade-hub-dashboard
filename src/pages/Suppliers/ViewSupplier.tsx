@@ -365,7 +365,7 @@ export default function ViewSupplier() {
             {canManage && (
               <Link
                 to={`/suppliers/${encodeURIComponent(
-                  supplier.supplierId
+                  (supplier.supplierId || supplier._id)
                 )}/edit`}
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#5b2eff] px-4 text-sm font-semibold text-white transition hover:bg-[#4720db]"
               >
@@ -425,7 +425,7 @@ export default function ViewSupplier() {
 
                   <p className="mt-2 font-mono text-xs font-semibold text-[#8f78ff]">
                     {
-                      supplier.supplierId
+                      (supplier.supplierId || supplier._id)
                     }
                   </p>
 
@@ -711,7 +711,7 @@ export default function ViewSupplier() {
             <InfoItem
               label="Supplier ID"
               value={
-                supplier.supplierId
+                (supplier.supplierId || supplier._id)
               }
               mono
             />
