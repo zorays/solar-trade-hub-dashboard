@@ -401,7 +401,12 @@ export default function App() {
                 element={<SuppliersList />}
               />
 
+              {/* Legacy/incorrect links must not treat "edit" as a supplier ID. */}
               <Route
+                path="/suppliers/edit"
+                element={<Navigate to="/suppliers" replace />}
+              />
+                            <Route
                 path="/suppliers/:id"
                 element={<ViewSupplier />}
               />
