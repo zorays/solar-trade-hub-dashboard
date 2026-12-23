@@ -987,7 +987,7 @@ export default function EditSupplier() {
         if (profileChanged) {
           latestSupplier =
             await updateSupplier(
-              supplier.supplierId,
+              (supplier.supplierId || supplier._id),
               buildProfilePayload()
             );
 
@@ -1005,7 +1005,7 @@ export default function EditSupplier() {
           try {
             latestSupplier =
               await updateSupplierStatus(
-                supplier.supplierId,
+                (supplier.supplierId || supplier._id),
                 form.status
               );
 
@@ -1055,7 +1055,7 @@ export default function EditSupplier() {
           try {
             latestSupplier =
               await updateSupplierVerification(
-                supplier.supplierId,
+                (supplier.supplierId || supplier._id),
                 {
                   verificationStatus:
                     form.verificationStatus,
@@ -1103,7 +1103,7 @@ export default function EditSupplier() {
         try {
           latestSupplier =
             await getSupplier(
-              supplier.supplierId
+              (supplier.supplierId || supplier._id)
             );
         } catch {
           /*
@@ -1126,7 +1126,7 @@ export default function EditSupplier() {
           "Supplier updated successfully.",
           {
             description:
-              `${latestSupplier.supplierId} — ${latestSupplier.companyName}`,
+              `${(latestSupplier.supplierId || latestSupplier._id)} — ${latestSupplier.companyName}`,
           }
         );
 
@@ -1134,7 +1134,7 @@ export default function EditSupplier() {
           () => {
             navigate(
               `/suppliers/${encodeURIComponent(
-                latestSupplier.supplierId
+                (latestSupplier.supplierId || latestSupplier._id)
               )}`
             );
           },
@@ -1358,7 +1358,7 @@ export default function EditSupplier() {
 
             <Link
               to={`/suppliers/${encodeURIComponent(
-                supplier.supplierId
+                (supplier.supplierId || supplier._id)
               )}`}
               className="inline-flex h-10 items-center justify-center rounded-lg border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-transparent dark:text-gray-300"
             >
@@ -1410,7 +1410,7 @@ export default function EditSupplier() {
 
               <p className="mt-1 font-mono text-xs font-semibold text-[#8f78ff]">
                 {
-                  supplier.supplierId
+                  (supplier.supplierId || supplier._id)
                 }
               </p>
             </div>
@@ -1463,7 +1463,7 @@ export default function EditSupplier() {
             >
               <input
                 value={
-                  supplier.supplierId
+                  (supplier.supplierId || supplier._id)
                 }
                 readOnly
                 tabIndex={-1}
@@ -2207,7 +2207,7 @@ export default function EditSupplier() {
           <div className="flex flex-col-reverse gap-2 sm:flex-row">
             <Link
               to={`/suppliers/${encodeURIComponent(
-                supplier.supplierId
+                (supplier.supplierId || supplier._id)
               )}`}
               className="inline-flex h-10 items-center justify-center rounded-lg border border-gray-200 px-4 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.03]"
             >
