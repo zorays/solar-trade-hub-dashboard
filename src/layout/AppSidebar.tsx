@@ -427,6 +427,11 @@ const sections: MenuSection[] = [
             access: supplierManage,
           },
           {
+            name: "Direct Leads",
+            path: "/suppliers/direct-leads",
+            access: { adminOnly: true },
+          },
+          {
             name: "Supplier Stock",
             path: "/suppliers/stock",
             access: viewOrManage("products"),
