@@ -4,6 +4,7 @@ import api from "../../services/api";
 
 type Choice = { key: string; label: string; category: string; brand: string };
 type Overview = {
+  canManageGrants?: boolean;
   review?: { _id: string; sourceRow: number; reviewReason: string; sourcePhone?: string; productSnapshot: { name: string } }[];
   rows: { id: string; name: string; remaining: number; claims: number; source: string }[];
   grants: { _id: string; label: string; supplier?: { companyName: string; supplierId: string } }[];
@@ -16,7 +17,8 @@ export default function DirectLeads() {
   const [overview, setOverview] = useState<Overview>({ rows: [], grants: [] });
   const [query, setQuery] = useState("");
   const [match, setMatch] = useState<Choice>();
-  const [grant, setGrant] = useState(false);
+  const [grantMode, setGrant] = useState(false);
+  const grant = overview.canManageGrants === true && grantMode;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -63,10 +65,10 @@ export default function DirectLeads() {
   return <main className="mx-auto max-w-4xl space-y-6 text-gray-800 dark:text-white">
     <h1 className="text-2xl font-semibold">Direct Leads</h1>
     <form onSubmit={submit} className="space-y-4 rounded-xl border border-gray-200 p-5">
-      <button type="button" disabled={busy} className="float-right text-sm underline"
+      {overview.canManageGrants && <button type="button" disabled={busy} className="float-right text-sm underline"
         onClick={() => { setGrant(!grant); setMessage(""); setQuery(""); setMatch(undefined); }}>
         {grant ? "Enter a lead" : "Manage supplier access"}
-      </button>
+      </button>}
       <h2 className="text-lg font-semibold">{grant ? "Grant supplier access" : "Add direct lead"}</h2>
       <label className="block">Product, brand or category
         <input className={field} required value={query} placeholder="Search name, SKU, brand or segment"

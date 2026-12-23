@@ -35,6 +35,17 @@ export type RoleStatus =
 ========================================================= */
 
 export const ROLE_PERMISSION_GROUPS = [
+  {
+    key: "direct_leads",
+    label: "Direct Leads",
+    permissions: [
+      {
+        key: "direct_leads.manage",
+        label: "Manage Direct Leads",
+        description: "Enter, review and publish direct leads, including flagged contact numbers.",
+      },
+    ],
+  },
   /* =======================================================
      DASHBOARD
   ======================================================= */

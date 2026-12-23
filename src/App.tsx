@@ -365,12 +365,15 @@ export default function App() {
                 CUSTOMERS — ADMIN ONLY
             ============================================ */}
 
+            <Route element={<PermissionRoute permission="direct_leads.manage" />}>
+              <Route path="/suppliers/direct-leads" element={<DirectLeads />} />
+            </Route>
+
             <Route
               element={
                 <PermissionRoute adminOnly />
               }
             >
-              <Route path="/suppliers/direct-leads" element={<DirectLeads />} />
               <Route
                 path="/customers"
                 element={<CustomersList />}
