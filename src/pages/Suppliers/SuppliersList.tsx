@@ -490,7 +490,7 @@ export default function SuppliersList() {
         setDeleting(true);
 
         await deleteSupplier(
-          supplier.supplierId
+          (supplier.supplierId || supplier._id)
         );
 
         setSupplierToDelete(
@@ -501,7 +501,7 @@ export default function SuppliersList() {
           "Supplier deleted successfully.",
           {
             description:
-              `${supplier.supplierId} — ${supplier.companyName}`,
+              `${(supplier.supplierId || supplier._id)} — ${supplier.companyName}`,
           }
         );
 
@@ -862,7 +862,7 @@ export default function SuppliersList() {
                     ) => (
                       <tr
                         key={
-                          supplier.supplierId ||
+                          (supplier.supplierId || supplier._id) ||
                           supplier._id
                         }
                         className="border-b border-gray-100 transition last:border-0 hover:bg-gray-50/70 dark:border-gray-800 dark:hover:bg-white/[0.02]"
@@ -881,7 +881,7 @@ export default function SuppliersList() {
                               <div className="flex items-center gap-2">
                                 <Link
                                   to={`/suppliers/${encodeURIComponent(
-                                    supplier.supplierId
+                                    (supplier.supplierId || supplier._id)
                                   )}`}
                                   className="max-w-[230px] truncate text-sm font-semibold text-gray-900 transition hover:text-[#ff4b1f] dark:text-white"
                                 >
@@ -900,7 +900,7 @@ export default function SuppliersList() {
 
                               <p className="mt-1 font-mono text-[11px] font-semibold text-[#8f78ff]">
                                 {
-                                  supplier.supplierId
+                                  (supplier.supplierId || supplier._id)
                                 }
                               </p>
                               {supplier.legacyInstaller?.installer && (
@@ -1041,7 +1041,7 @@ export default function SuppliersList() {
                           <div className="flex items-center justify-center gap-1">
                             <Link
                               to={`/suppliers/${encodeURIComponent(
-                                supplier.supplierId
+                                (supplier.supplierId || supplier._id)
                               )}`}
                               title="View Supplier"
                               className="flex size-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-[#ff4b1f]/10 hover:text-[#ff4b1f]"
@@ -1055,7 +1055,7 @@ export default function SuppliersList() {
                               <>
                                 <Link
                                   to={`/suppliers/${encodeURIComponent(
-                                    supplier.supplierId
+                                    (supplier.supplierId || supplier._id)
                                   )}/edit`}
                                   title="Edit Supplier"
                                   className="flex size-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-[#5b2eff]/10 hover:text-[#8f78ff]"
@@ -1284,7 +1284,7 @@ export default function SuppliersList() {
 
                 <p className="mt-1 font-mono text-xs font-semibold text-[#8f78ff]">
                   {
-                    supplierToDelete.supplierId
+                    (supplierToDelete.supplierId || supplierToDelete._id)
                   }
                 </p>
               </div>
