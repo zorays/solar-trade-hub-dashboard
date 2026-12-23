@@ -4,6 +4,7 @@ import api from "../../services/api";
 
 type Choice = { key: string; label: string; category: string; brand: string };
 type Overview = {
+  review?: { _id: string; sourceRow: number; reviewReason: string; sourcePhone?: string; productSnapshot: { name: string } }[];
   rows: { id: string; name: string; remaining: number; claims: number; source: string }[];
   grants: { _id: string; label: string; supplier?: { companyName: string; supplierId: string } }[];
 };
@@ -42,7 +43,7 @@ export default function DirectLeads() {
         key: match.key,
         ...(grant ? { action: "grant", supplierId: values.get("supplierId") } : {
           action: "publish", quantity: Number(values.get("quantity")), source: values.get("source"),
-          phone: values.get("phone"), address: values.get("address"), consent: values.has("consent"),
+          name: values.get("name"), phone: values.get("phone"), address: values.get("address"), consent: values.has("consent"),
         }),
       });
       form.reset();
@@ -83,6 +84,7 @@ export default function DirectLeads() {
         <div className="grid gap-4 sm:grid-cols-2">
           <label>Source<select name="source" className={field}>{sources.map(s => <option key={s}>{s}</option>)}</select></label>
           <label>Quantity<input name="quantity" className={field} type="number" required min={1} max={100000} defaultValue={1} /></label>
+          <label>Client name (optional)<input name="name" className={field} maxLength={120} placeholder="Only a short preview is public" /></label>
           <label>Client phone<input name="phone" className={field} type="tel" required placeholder="03XX XXXXXXX" /></label>
           <label>Address (optional)<input name="address" className={field} maxLength={400} /></label>
         </div>
@@ -93,6 +95,27 @@ export default function DirectLeads() {
       </button>
       <p role="status">{message}</p>
     </form>
+    {!grant && !!overview.review?.length && <details className="rounded-xl border p-4">
+      <summary className="cursor-pointer font-semibold">Needs review ({overview.review.length})</summary>
+      {overview.review.map(item => <form key={item._id} className="space-y-2 border-b py-4" onSubmit={async event => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        setBusy(true);
+        try {
+          await api.post("/leads/review/" + item._id + "/publish", {
+            phone: data.get("phone"), confirmed: data.has("confirmed"),
+          });
+          await refresh();
+          setMessage("Row " + item.sourceRow + " published.");
+        } catch { setMessage("Check the phone number and reload to confirm the row status."); }
+        finally { setBusy(false); }
+      }}>
+        <p>Row {item.sourceRow} · {item.productSnapshot.name} · {item.reviewReason}</p>
+        <label>Verified phone<input className={field} type="tel" name="phone" required defaultValue={item.sourcePhone} /></label>
+        <label className="block"><input type="checkbox" name="confirmed" required /> I verified the contact, current interest and permission to share with multiple suppliers.</label>
+        <button disabled={busy} className="rounded-lg bg-violet-700 px-4 py-2 text-white">Publish verified row</button>
+      </form>)}
+    </details>}
     {grant ? <section><h2 className="font-semibold">Assigned scopes</h2>
       {overview.grants.map(g => <div key={g._id} className="flex justify-between gap-3 border-b py-3">
         <span>{g.supplier?.supplierId} {g.supplier?.companyName} · {g.label}</span>
