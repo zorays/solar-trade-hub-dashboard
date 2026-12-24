@@ -138,6 +138,10 @@ export type UpdateEmailSettingsPayload = {
 ========================================================= */
 
 export type TestEmailResult = {
+  from?: string;
+  accepted?: string[];
+  rejected?: string[];
+  response?: string;
   email: string;
 
   messageId:
