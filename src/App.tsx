@@ -186,6 +186,7 @@ const OrdersReport = lazy(() => import("./pages/Reports/OrdersReport"));
 const GeneralSettings = lazy(() => import("./pages/Settings/GeneralSettings"));
 const MarketplaceSettings = lazy(() => import("./pages/Settings/MarketplaceSettings"));
 const EmailSettings = lazy(() => import("./pages/Settings/EmailSettings"));
+const CampaignAgent = lazy(() => import("./pages/Marketing/CampaignAgent"));
 
 /* =========================================================
    NOTIFICATIONS / HELP
@@ -1017,6 +1018,10 @@ export default function App() {
               <Route
                 path="/settings/email"
                 element={<EmailSettings />}
+              />
+
+              <Route path="/marketing/campaigns"
+                element={<PermissionRoute permission="settings.manage"><CampaignAgent /></PermissionRoute>}
               />
 
               <Route
