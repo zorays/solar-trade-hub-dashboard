@@ -87,6 +87,9 @@ export const pauseCampaign=(id:string)=>result<{status:string}>(
 export const dispatchOne=(id:string)=>result<{status:string;reason?:string}>(
   api.post(prefix+"/campaigns/"+id+"/dispatch-one",{confirmation:"SEND ONE MARKETING MESSAGE"})
 );
+export const excludeCampaignRecipient=(id:string,email:string)=>result<{excluded:boolean}>(
+  api.post(prefix+"/campaigns/"+id+"/exclude",{email})
+);
 export const suppressMarketingContact=(email:string)=>result<unknown>(
   api.post(prefix+"/suppressions",{email})
 );
