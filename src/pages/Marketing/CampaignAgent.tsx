@@ -1,9 +1,9 @@
 import {useCallback,useEffect,useMemo,useState} from "react";
 import {Link} from "react-router";
 import {
-  Activity,ArrowRight,CheckCircle2,Clock3,Download,FileText,
-  Mail,Pause,Play,RefreshCcw,Send,Settings2,ShieldCheck,
-  ShieldAlert,UploadCloud,UsersRound,XCircle,
+  Activity,CheckCircle2,FileText,Mail,Pause,Play,
+  RefreshCcw,Send,Settings2,ShieldCheck,ShieldAlert,
+  UploadCloud,UsersRound,
 } from "lucide-react";
 import {
   getMarketingReadiness,getCampaigns,getCampaign,getRecipients,
@@ -119,7 +119,7 @@ export default function CampaignAgent(){
     const text=await file.text();
     await run("import",async()=>{
       const result=await importCampaignContacts(selectedId,{
-        text,source:creation.consentSource,
+        text,source:campaign?.consentSource||creation.consentSource,
         confirmation:"I CONFIRM PRIOR MARKETING PERMISSION",
       });
       setImportResult(result);setFile(null);setAttested(false);
