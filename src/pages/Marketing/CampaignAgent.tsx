@@ -9,7 +9,7 @@ import {
   getMarketingReadiness,getCampaigns,getCampaign,getRecipients,
   createCampaign,importCampaignContacts,previewCampaign,
   approveCampaign,startCampaign,pauseCampaign,dispatchOne,
-  suppressMarketingContact,marketingError,
+  suppressMarketingContact,excludeCampaignRecipient,marketingError,
   type MarketingReadiness,type MarketingCampaign,type MarketingRecipient,
   type CampaignMetrics,type EmailPreview,type UploadResult,
   type CampaignKind,type CampaignAudience,
@@ -151,6 +151,11 @@ export default function CampaignAgent(){
       if(result.status==="needs_review"||result.status==="blocked")
         throw new Error(result.reason||"SMTP error requires review.");
     },"One recipient processed; check status before continuing.");
+  };
+  const handleExclude=async(email:string)=>{
+    if(!window.confirm("Exclude "+email+" from this campaign? This does not unsubscribe the address from other lists."))return;
+    await run("exclude",()=>excludeCampaignRecipient(selectedId,email),
+      "Recipient excluded from the selected campaign.");
   };
   const handleSuppress=async()=>{
     if(!suppressionEmail.trim())return;
@@ -414,6 +419,7 @@ export default function CampaignAgent(){
                 <thead className="bg-slate-50"><tr>
                   <th className="p-3">Email</th><th className="p-3">Matched business</th>
                   <th className="p-3">Status</th><th className="p-3">Reason / detail</th>
+                  <th className="p-3">Review action</th>
                 </tr></thead>
                 <tbody>
                   {recipients.map(r=>(
@@ -422,9 +428,18 @@ export default function CampaignAgent(){
                       <td className="p-3">{r.matchedSupplierName||"No exact directory match"}</td>
                       <td className="p-3 font-semibold">{statusNames[r.status]||r.status}</td>
                       <td className="p-3 text-gray-600">{r.reason?.replace(/_/g," ")||r.lastErrorCode||"—"}</td>
+                      <td className="p-3">
+                        {r.status==="queued"&&campaign?.status!=="completed"&&(
+                          <button type="button" disabled={Boolean(busy)}
+                            onClick={()=>void handleExclude(r.email)}
+                            className="rounded-lg border border-orange-200 px-3 py-1 font-semibold text-orange-700 disabled:opacity-40">
+                            Exclude
+                          </button>
+                        )}
+                      </td>
                     </tr>
                   ))}
-                  {!recipients.length&&<tr><td className="p-4 text-gray-500" colSpan={4}>No recipients for this filter.</td></tr>}
+                  {!recipients.length&&<tr><td className="p-4 text-gray-500" colSpan={5}>No recipients for this filter.</td></tr>}
                 </tbody>
               </table>
             </div>
