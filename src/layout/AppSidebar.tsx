@@ -700,6 +700,11 @@ const sections: MenuSection[] = [
             path: "/settings/email",
             access: viewOrManage("settings"),
           },
+          {
+            name: "Email Campaign Agent",
+            path: "/marketing/campaigns",
+            access: manageOnly("settings"),
+          },
         ],
       },
 
