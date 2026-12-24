@@ -98,10 +98,10 @@ const initialSettings: EmailSettingsForm = {
     "Solar Trade Hub",
 
   fromEmail:
-    "no-reply@solartradehub.com",
+    "sales@solartradehub.co",
 
   replyToEmail:
-    "support@solartradehub.com",
+    "sales@solartradehub.co",
 
   orderNotifications:
     true,
@@ -710,13 +710,21 @@ const EmailSettings =
               email
             );
 
-          setTestSuccess(
-            true
-          );
-
-          setTestMessage(
-            `Test email sent successfully to ${result.email}.`
-          );
+          if (!result.accepted?.some(address => address.toLowerCase() === email.toLowerCase()) ||
+              result.rejected?.length || !result.response) {
+            setTestError("SMTP acceptance unconfirmed. Check provider logs before retrying. Message ID " +
+              (result.messageId || "unavailable"));
+            return;
+          }
+          setTestSuccess(true);
+          setTestMessage([
+            "SMTP accepted the test. Inbox delivery is unconfirmed.",
+            "From: " + result.from,
+            "Accepted: " + result.accepted.join(", "),
+            "Rejected: " + (result.rejected?.join(", ") || "none"),
+            "Server: " + result.response,
+            "Message ID: " + (result.messageId || "unavailable"),
+          ].join("\n"));
         } catch (
           sendError
         ) {
@@ -1425,8 +1433,7 @@ const EmailSettings =
                   size={16}
                 />
 
-                {testMessage ||
-                  "Test email sent successfully."}
+                <span className="min-w-0 whitespace-pre-wrap break-all">{testMessage}</span>
               </div>
             )}
           </SettingsCard>
