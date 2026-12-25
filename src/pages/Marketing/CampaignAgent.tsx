@@ -207,6 +207,7 @@ export default function CampaignAgent(){
             to="/settings/email"><Settings2 size={16}/>Configure SMTP</Link>
         </div>
         <div className="mt-4 flex flex-wrap gap-3 text-sm">
+          <span className="rounded-lg bg-slate-100 px-3 py-2">Saved From: {readiness?.smtp.fromEmail||"Not configured"}</span>
           <span className="rounded-lg bg-slate-100 px-3 py-2">Host: {readiness?.smtp.host||"Not configured"}</span>
           <span className="rounded-lg bg-slate-100 px-3 py-2">Port: {readiness?.smtp.port||"—"}</span>
           <span className="rounded-lg bg-slate-100 px-3 py-2">Encryption: {readiness?.smtp.encryption||"—"}</span>
