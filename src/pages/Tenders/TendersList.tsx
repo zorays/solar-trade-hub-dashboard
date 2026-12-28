@@ -32,6 +32,7 @@ import {
 
 import PageBreadcrumb from "../../components/common/PageBreadCrumb";
 import PageMeta from "../../components/common/PageMeta";
+import { PakistanTenderImports } from "./PakistanTenderImports";
 
 import {
   formatTenderBudget,
@@ -317,6 +318,7 @@ const TendersList = () => {
       />
 
       <div className="space-y-6">
+        <PakistanTenderImports />
         {/* =================================================
             PAGE HEADER
         ================================================= */}
