@@ -81,6 +81,7 @@ type PlanForm = {
 
   unlimitedProducts: boolean;
   productLimit: string;
+  companyLimit: string;
 
   marketplaceListing: boolean;
 
@@ -142,6 +143,7 @@ const EMPTY_FORM:
 
   productLimit:
     "0",
+  companyLimit: "1",
 
   marketplaceListing:
     true,
@@ -285,6 +287,7 @@ const planToForm = (
       plan.productLimit ??
         0
     ),
+  companyLimit: String(plan.companyLimit ?? 1),
 
   marketplaceListing:
     Boolean(
@@ -341,6 +344,7 @@ const formToPayload = (
     Number(
       form.productLimit
     );
+  const companyLimit = Number(form.companyLimit);
 
   const bidReduction =
     Number(
@@ -392,6 +396,7 @@ const formToPayload = (
 
     unlimitedProducts:
       form.unlimitedProducts,
+    companyLimit,
 
     productLimit:
       form.unlimitedProducts
@@ -975,6 +980,7 @@ export default function PlansFeatures() {
         Number(
           form.productLimit
         );
+      const companyLimit = Number(form.companyLimit);
 
       const bidReduction =
         Number(
@@ -1059,6 +1065,15 @@ export default function PlansFeatures() {
           "Product limit must be a non-negative whole number."
         );
 
+        return;
+      }
+
+      if (
+        !Number.isSafeInteger(companyLimit) ||
+        companyLimit < 1 ||
+        companyLimit > 50
+      ) {
+        toast.error("Company capacity must be 1 to 50 separate businesses.");
         return;
       }
 
@@ -2424,6 +2439,28 @@ function PlanModal({
                   }
                   className="sth-plan-input disabled:cursor-not-allowed disabled:opacity-50"
                 />
+              </Field>
+            </div>
+          </section>
+
+          {/* COMPANY CAPACITY — paid supplier account seat allowance */}
+          <section className="rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+              Companies per Supplier Account
+            </h3>
+            <p className="mt-1 text-xs text-gray-500">
+              A single customer login may request additional company or brand profiles.
+              One is included by default. Extra active company seats require an eligible
+              paid subscription assigned to the primary business; each company remains
+              separately reviewed and verified. Editing a plan does not retroactively
+              upgrade existing paid subscriptions.
+            </p>
+            <div className="mt-4 max-w-xs">
+              <Field label="Company Slots">
+                <input type="number" min="1" max="50" step="1"
+                  value={form.companyLimit}
+                  onChange={(event)=>updateField("companyLimit",event.target.value)}
+                  className="sth-plan-input" />
               </Field>
             </div>
           </section>
