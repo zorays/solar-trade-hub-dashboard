@@ -14,6 +14,7 @@ export function PakistanTenderImports() {
   const [open, setOpen] = useState(false);
   const [rows, setRows] = useState<ImportRow[]>([]);
   const [authorized, setAuthorized] = useState(false);
+  const [health, setHealth] = useState<{ credentialsConfigured: boolean; enabled: boolean; autoPublish: boolean; latest?: { state: string; message?: string; stats?: { seen: number; published: number } } | null } | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState("");
@@ -22,7 +23,8 @@ export function PakistanTenderImports() {
   const [verified, setVerified] = useState(false);
 
   async function load() {
-    const response = await api.get("/tenders/imports/pakistantender");
+    const [response, status] = await Promise.all([api.get("/tenders/imports/pakistantender"), api.get("/tenders/imports/pakistantender/health")]);
+    setHealth(status.data.data);
     setRows(response.data.data.items);
     setAuthorized(response.data.data.publicationAuthorized);
   }
@@ -69,6 +71,12 @@ export function PakistanTenderImports() {
     {open && <div>
       <h2>PakistanTender import review</h2>
       <p>Review source notices, closing times and extracted requirements before publication.</p>
+      {health && <div role="status">
+        <p>Imports {health.enabled ? "enabled" : "disabled"} · Credentials {health.credentialsConfigured ? "configured" : "missing"} · Auto publication {health.autoPublish ? "enabled" : "disabled"}</p>
+        <p>{health.latest?.message || "No recorded import run yet."}</p>
+        {health.latest?.stats && <p>Seen {health.latest.stats.seen} · Published {health.latest.stats.published}</p>}
+      </div>}
+      <button type="button" disabled={busy} onClick={() => { void show(); }}>Close</button>
       <button type="button" disabled={busy} onClick={run}>Run import</button>
       {rows.map(row => <article key={row._id}>
         <h3>{row.title}</h3>
